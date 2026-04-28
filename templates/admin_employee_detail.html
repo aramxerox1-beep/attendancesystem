@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Details - Attendance System{% endblock %}
+
+{% block content %}
+<h2>Employee Details: {{ user.name }}</h2>
+
+<div class="card">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <div>
+            <strong>Employee ID:</strong> {{ user.userid }}
+        </div>
+        <div>
+            <strong>Name:</strong> {{ user.name }}
+        </div>
+        <div>
+            <strong>Email:</strong> {{ user.email or 'N/A' }}
+        </div>
+        <div>
+            <strong>Status:</strong> 
+            <span style="padding: 5px 10px; border-radius: 3px; font-size: 12px;
+                {% if user.is_active %}
+                    background: #d4edda; color: #155724;
+                {% else %}
+                    background: #f8d7da; color: #721c24;
+                {% endif %}
+            ">
+                {{ 'ACTIVE' if user.is_active else 'INACTIVE' }}
+            </span>
+        </div>
+        <div>
+            <strong>Total Hours:</strong> {{ "%.2f"|format(total_hours) }} hours
+        </div>
+        <div>
+            <strong>Days Present:</strong> {{ days_present }}
+        </div>
+    </div>
+</div>
+
+<!-- Calendar Section -->
+<div class="calendar-container">
+    <div class="calendar-header">
+        <h3>📅 Attendance Calendar - {{ calendar.month_name }} {{ calendar.year }}</h3>
+    </div>
+    
+    <table class="calendar-table">
+        <thead>
+            <tr>
+                <th class="calendar-weekday">Sun</th>
+                <th class="calendar-weekday">Mon</th>
+                <th class="calendar-weekday">Tue</th>
+                <th class="calendar-weekday">Wed</th>
+                <th class="calendar-weekday">Thu</th>
+                <th class="calendar-weekday">Fri</th>
+                <th class="calendar-weekday">Sat</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for week in calendar.calendar %}
+                <tr>
+                    {% for day_info in week %}
+                        {% if day_info is none %}
+                            <td class="calendar-day calendar-day-empty"></td>
+                        {% else %}
+                            <td class="calendar-day">
+                                <span class="calendar-day-number">{{ day_info.day }}</span>
+                                {% if day_info.has_record %}
+                                    <div class="calendar-status status-{{ day_info.status }}">
+                                        {{ day_info.status | upper }}
+                                    </div>
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div style="margin-top: 15px; font-size: 12px; display: flex; gap: 20px; flex-wrap: wrap;">
+        <div><span class="calendar-status status-present"></span> Present</div>
+        <div><span class="calendar-status status-absent"></span> Absent</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Attendance Records</h2>
+    {% if attendance %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Clock In</th>
+                    <th>Clock Out</th>
+                    <th>Hours Worked</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in attendance %}
+                    <tr>
+                        <td>{{ record.date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ record.clock_in.strftime('%H:%M:%S') if record.clock_in else '-' }}</td>
+                        <td>{{ record.clock_out.strftime('%H:%M:%S') if record.clock_out else '-' }}</td>
+                        <td>{{ "%.2f"|format(record.hours_worked) if record.hours_worked else '-' }}</td>
+                        <td>
+                            <span style="padding: 5px 10px; border-radius: 3px; font-size: 12px;
+                                {% if record.status == 'present' %}
+                                    background: #d4edda; color: #155724;
+                                {% else %}
+                                    background: #f8d7da; color: #721c24;
+                                {% endif %}
+                            ">
+                                {{ record.status | upper }}
+                            </span>
+                        </td>
+                        <td>{{ record.notes or '-' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No attendance records found for this employee.</p>
+    {% endif %}
+</div>
+
+<div style="margin-top: 20px;">
+    <div class="btn-group">
+        <a href="{{ url_for('admin_employees') }}" class="btn">← Back to Employees</a>
+        <a href="{{ url_for('edit_employee', user_id=user.id) }}" class="btn btn-success">✏️ Edit Employee</a>
+    </div>
+</div>
+{% endblock %}

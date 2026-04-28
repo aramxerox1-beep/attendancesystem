@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Attendance System{% endblock %}
+
+{% block content %}
+<h2>Admin Dashboard</h2>
+
+<div class="stats">
+    <div class="stat-box">
+        <div class="stat-value">{{ total_users }}</div>
+        <div class="stat-label">Total Employees</div>
+    </div>
+    
+    <div class="stat-box">
+        <div class="stat-value">{{ today_present }}</div>
+        <div class="stat-label">Present Today</div>
+    </div>
+    
+    <div class="stat-box">
+        <div class="stat-value">{{ total_attendance }}</div>
+        <div class="stat-label">Total Records</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Quick Actions</h2>
+    <div class="btn-group">
+        <a href="{{ url_for('admin_employees') }}" class="btn">👥 Manage Employees</a>
+        <a href="{{ url_for('employees_hours') }}" class="btn">⏱️ Employees Hours</a>
+        <a href="{{ url_for('add_employee') }}" class="btn btn-success">➕ Add Employee</a>
+        <a href="{{ url_for('export_report') }}" class="btn" target="_blank">📊 Export Report</a>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Employee Status - Today</h2>
+    {% if employees %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Clock In</th>
+                    <th>Clock Out</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                    {% set today_rec = emp.attendance_records | selectattr('date', 'equalto', today) | list %}
+                    <tr>
+                        <td>{{ emp.userid }}</td>
+                        <td>{{ emp.name }}</td>
+                        <td>
+                            {% if today_rec %}
+                                <span style="padding: 5px 10px; border-radius: 3px; font-size: 12px;
+                                    {% if today_rec[0].status == 'present' %}
+                                        background: #d4edda; color: #155724;
+                                    {% else %}
+                                        background: #f8d7da; color: #721c24;
+                                    {% endif %}
+                                ">
+                                    {{ today_rec[0].status | upper }}
+                                </span>
+                            {% else %}
+                                <span style="padding: 5px 10px; border-radius: 3px; font-size: 12px; background: #e2e3e5; color: #383d41;">
+                                    NO RECORD
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if today_rec and today_rec[0].clock_in %}
+                                {{ today_rec[0].clock_in.strftime('%H:%M') }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if today_rec and today_rec[0].clock_out %}
+                                {{ today_rec[0].clock_out.strftime('%H:%M') }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('admin_employee_detail', user_id=emp.id) }}" class="btn" style="padding: 5px 10px; font-size: 12px;">View</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No employees found.</p>
+    {% endif %}
+</div>
+
+<script>
+const now = new Date();
+</script>
+{% endblock %}

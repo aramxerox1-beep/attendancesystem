@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Employees - Attendance System{% endblock %}
+
+{% block content %}
+<h2>Manage Employees</h2>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <h3>Employee List</h3>
+        <a href="{{ url_for('add_employee') }}" class="btn btn-success">➕ Add New Employee</a>
+    </div>
+    
+    {% if employees %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                    <tr>
+                        <td>{{ emp.userid }}</td>
+                        <td>{{ emp.name }}</td>
+                        <td>{{ emp.email or '-' }}</td>
+                        <td>
+                            <span style="padding: 5px 10px; border-radius: 3px; font-size: 12px;
+                                {% if emp.is_active %}
+                                    background: #d4edda; color: #155724;
+                                {% else %}
+                                    background: #f8d7da; color: #721c24;
+                                {% endif %}
+                            ">
+                                {{ 'ACTIVE' if emp.is_active else 'INACTIVE' }}
+                            </span>
+                        </td>
+                        <td>{{ emp.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <div style="display: flex; gap: 5px;">
+                                <a href="{{ url_for('admin_employee_detail', user_id=emp.id) }}" class="btn" style="padding: 5px 10px; font-size: 12px;">View</a>
+                                <a href="{{ url_for('edit_employee', user_id=emp.id) }}" class="btn btn-success" style="padding: 5px 10px; font-size: 12px;">Edit</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No employees found.</p>
+    {% endif %}
+</div>
+
+<div style="margin-top: 20px;">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn">← Back to Dashboard</a>
+</div>
+{% endblock %}

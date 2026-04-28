@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Attendance System{% endblock %}
+
+{% block content %}
+<h2>Dashboard</h2>
+
+<div class="stats">
+    <div class="stat-box">
+        <div class="stat-value">
+            {% if today_attendance and today_attendance.status == 'present' %}
+                ✓
+            {% else %}
+                -
+            {% endif %}
+        </div>
+        <div class="stat-label">Today Status</div>
+    </div>
+    
+    <div class="stat-box">
+        <div class="stat-value">
+            {% if today_attendance and today_attendance.clock_in %}
+                {{ today_attendance.clock_in.strftime('%H:%M') }}
+            {% else %}
+                -
+            {% endif %}
+        </div>
+        <div class="stat-label">Clock In Time</div>
+    </div>
+    
+    <div class="stat-box">
+        <div class="stat-value">
+            {% if today_attendance and today_attendance.clock_out %}
+                {{ today_attendance.clock_out.strftime('%H:%M') }}
+            {% else %}
+                -
+            {% endif %}
+        </div>
+        <div class="stat-label">Clock Out Time</div>
+    </div>
+    
+    <div class="stat-box">
+        <div class="stat-value">
+            {% if today_attendance and today_attendance.hours_worked %}
+                {{ "%.2f"|format(today_attendance.hours_worked) }}
+            {% else %}
+                0.00
+            {% endif %}
+        </div>
+        <div class="stat-label">Hours Worked</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Clock In / Clock Out</h2>
+    <div class="btn-group">
+        <button class="btn btn-success" onclick="clockIn()">
+            🟢 Clock In
+        </button>
+        <button class="btn btn-danger" onclick="clockOut()">
+            🔴 Clock Out
+        </button>
+    </div>
+</div>
+
+<!-- Calendar Section -->
+<div class="calendar-container">
+    <div class="calendar-header">
+        <h3>📅 Attendance Calendar - {{ calendar.month_name }} {{ calendar.year }}</h3>
+    </div>
+    
+    <table class="calendar-table">
+        <thead>
+            <tr>
+                <th class="calendar-weekday">Sun</th>
+                <th class="calendar-weekday">Mon</th>
+                <th class="calendar-weekday">Tue</th>
+                <th class="calendar-weekday">Wed</th>
+                <th class="calendar-weekday">Thu</th>
+                <th class="calendar-weekday">Fri</th>
+                <th class="calendar-weekday">Sat</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for week in calendar.calendar %}
+                <tr>
+                    {% for day_info in week %}
+                        {% if day_info is none %}
+                            <td class="calendar-day calendar-day-empty"></td>
+                        {% else %}
+                            {% set is_today = day_info.date == today_attendance.date if today_attendance else false %}
+                            <td class="calendar-day {% if is_today %}today{% endif %}">
+                                <span class="calendar-day-number">{{ day_info.day }}</span>
+                                {% if day_info.has_record %}
+                                    <div class="calendar-status status-{{ day_info.status }}">
+                                        {{ day_info.status | upper }}
+                                    </div>
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div style="margin-top: 15px; font-size: 12px; display: flex; gap: 20px; flex-wrap: wrap;">
+        <div><span class="calendar-status status-present"></span> Present</div>
+        <div><span class="calendar-status status-absent"></span> Absent</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Last 7 Days Attendance</h2>
+    {% if recent_attendance %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Clock In</th>
+                    <th>Clock Out</th>
+                    <th>Hours</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for attendance in recent_attendance %}
+                    <tr>
+                        <td>{{ attendance.date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ attendance.clock_in.strftime('%H:%M') if attendance.clock_in else '-' }}</td>
+                        <td>{{ attendance.clock_out.strftime('%H:%M') if attendance.clock_out else '-' }}</td>
+                        <td>{{ "%.2f"|format(attendance.hours_worked) if attendance.hours_worked else '-' }}</td>
+                        <td>
+                            <span style="padding: 5px 10px; border-radius: 3px; font-size: 12px;
+                                {% if attendance.status == 'present' %}
+                                    background: #d4edda; color: #155724;
+                                {% else %}
+                                    background: #f8d7da; color: #721c24;
+                                {% endif %}
+                            ">
+                                {{ attendance.status | upper }}
+                            </span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No attendance records yet.</p>
+    {% endif %}
+</div>
+
+<script>
+function clockIn() {
+    fetch('{{ url_for("clock_in") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert(data.message);
+        location.reload();
+    })
+    .catch(error => {
+        alert('Error: ' + error);
+    });
+}
+
+function clockOut() {
+    fetch('{{ url_for("clock_out") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert(data.message);
+        location.reload();
+    })
+    .catch(error => {
+        alert('Error: ' + error);
+    });
+}
+</script>
+{% endblock %}

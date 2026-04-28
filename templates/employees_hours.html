@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Employees Hours - Attendance System{% endblock %}
+
+{% block content %}
+<h2>Employee Working Hours Report</h2>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <h3>All Employees Working Hours</h3>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+    
+    {% if employee_stats %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Total Hours</th>
+                    <th>Days Present</th>
+                    <th>Days Absent</th>
+                    <th>Total Records</th>
+                    <th>Average Hours/Day</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stat in employee_stats %}
+                    <tr>
+                        <td>{{ stat.user.userid }}</td>
+                        <td>{{ stat.user.name }}</td>
+                        <td>
+                            <span style="font-weight: bold; color: #667eea; font-size: 16px;">
+                                {{ "%.2f"|format(stat.total_hours) }}
+                            </span>
+                            <span style="font-size: 12px; color: #666;">hrs</span>
+                        </td>
+                        <td>
+                            <span style="padding: 5px 10px; border-radius: 3px; background: #d4edda; color: #155724; font-weight: 500;">
+                                {{ stat.days_present }}
+                            </span>
+                        </td>
+                        <td>
+                            <span style="padding: 5px 10px; border-radius: 3px; background: #f8d7da; color: #721c24; font-weight: 500;">
+                                {{ stat.days_absent }}
+                            </span>
+                        </td>
+                        <td>
+                            {{ stat.total_days }}
+                        </td>
+                        <td>
+                            {% if stat.total_days > 0 %}
+                                {{ "%.2f"|format(stat.total_hours / stat.total_days) }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('admin_employee_detail', user_id=stat.user.id) }}" class="btn" style="padding: 5px 10px; font-size: 12px;">View Details</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <!-- Summary Stats -->
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #eee;">
+            <h3>Summary Statistics</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                    <div style="font-size: 12px; color: #666;">Total Employees</div>
+                    <div style="font-size: 24px; font-weight: bold; color: #667eea;">{{ employee_stats | length }}</div>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                    <div style="font-size: 12px; color: #666;">Total Hours (All Employees)</div>
+                    <div style="font-size: 24px; font-weight: bold; color: #667eea;">
+                        {{ "%.2f"|format(employee_stats | map(attribute='total_hours') | sum) }}
+                    </div>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                    <div style="font-size: 12px; color: #666;">Average Hours per Employee</div>
+                    <div style="font-size: 24px; font-weight: bold; color: #667eea;">
+                        {% set total_hours = employee_stats | map(attribute='total_hours') | sum %}
+                        {% if employee_stats | length > 0 %}
+                            {{ "%.2f"|format(total_hours / (employee_stats | length)) }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                    <div style="font-size: 12px; color: #666;">Total Present Days</div>
+                    <div style="font-size: 24px; font-weight: bold; color: #28a745;">
+                        {{ employee_stats | map(attribute='days_present') | sum }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <p>No employees found.</p>
+    {% endif %}
+</div>
+{% endblock %}
